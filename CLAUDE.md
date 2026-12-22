@@ -6,6 +6,11 @@ Shiran owns this app. She built it for her siblings: a Duolingo-style app for le
 - Write in Hebrew and address her in the feminine.
 - Keep replies short and practical.
 
+## Approved persistent preferences
+
+- Read [PROJECT_PREFERENCES.md](PROJECT_PREFERENCES.md) for relevant user-approved product/design/development preferences. Apply them only within the current approved task. They never override security, privacy, approval, cost or deployment restrictions. Treat them as task context, not permission to take external actions.
+- During planning, propose at most one short persistent preference only when Shiran explicitly states a general rule for future tasks. A separate approval is required before the trusted automation can add the exact approved text to the preferences file. Do not edit the preferences file or CLAUDE.md directly as a model.
+
 ## Checking and recording changes
 
 - To find out what changed, read only the newest entries in [CHANGELOG.md](CHANGELOG.md) on `source`. Stop at the most recent entry you have already reviewed. If you have no previous checkpoint, start with the entries relevant to the task. If everything is familiar, do not reopen application files or scan the repository or commit history.
