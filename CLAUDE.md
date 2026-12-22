@@ -8,15 +8,15 @@ Shiran owns this app. She built it for her siblings: a Duolingo-style app for le
 
 ## Checking and recording changes
 
-- To find out what changed, read only the newest entries in [CHANGELOG.md](CHANGELOG.md) on `dev`. Stop at the most recent entry you have already reviewed. If you have no previous checkpoint, start with the entries relevant to the task. If everything is familiar, do not reopen application files or scan the repository or commit history.
+- To find out what changed, read only the newest entries in [CHANGELOG.md](CHANGELOG.md) on `source`. Stop at the most recent entry you have already reviewed. If you have no previous checkpoint, start with the entries relevant to the task. If everything is familiar, do not reopen application files or scan the repository or commit history.
 - For an unfamiliar change, use the paths and feature names in its entry. Read only the relevant diff, function, or section if needed. In a large file such as `index.html`, search for the named symbol first. If a known edit is missing from the log, inspect just that edit and add the missing entry.
-- Record **every change** in the root `CHANGELOG.md` in the same `dev` commit, including fixes, artwork, copy, data, configuration, documentation and reverts. Prepend a short Hebrew entry under the date (`YYYY-MM-DD`, newest first). Include the time (`HH:mm`, Asia/Jerusalem), scope, what changed, and the affected paths or symbols. Group related edits together and preserve older entries. The log entry covers its own update.
-- Distinguish work on `dev` from a release to `main`. Include the version in the release preparation entry. Record a successful production deployment only after GitHub Pages confirms it. Never include secrets or personal data in the log.
+- Record **every change** in the root `CHANGELOG.md` in the same `source` patch/commit, including fixes, artwork, copy, data, configuration, documentation and reverts. Prepend a short Hebrew entry under the date (`YYYY-MM-DD`, newest first). Include the time (`HH:mm`, Asia/Jerusalem), scope, what changed, and the affected paths or symbols. Group related edits together and preserve older entries. The log entry covers its own update.
+- Distinguish DEV work from a separately approved production release. Include the version in the release preparation entry. Record a successful production deployment only after GitHub Pages confirms it. Never include secrets or personal data in the log.
 
-## Golden rules
-1. **Work on `dev`, never directly on `main`.** `main` is production, published by GitHub Pages at https://echoenglishapp.com/ (custom domain since Dec 20 2026; `CNAME` on `main` was added by the Pages settings, never delete it; the old https://shiran001.github.io/EchoEnglish/ redirects there). localStorage is per origin, so local-only progress from the old address did not carry over; Google sign-in backups did. Supabase Auth Redirect URLs must list the new domain (Shiran adds them).
-2. **After every change, update the hidden test copy** at https://echoenglishapp.com/dev/ (see "Release flow") and ask her to check it there.
-3. **Merge `dev` into `main` only after she explicitly approves.** That means "תעלה לפרודקשן", "תעלה", "כן תעלה" or similar. Anything under `supabase/` also deploys to the live backend from `main`, so it needs the same approval.
+## Golden rules (isolated DEV, 2026-12-22)
+1. **Work only from `Shiran001/EchoEnglish-Dev`, branch `source`**, using the assigned local checkout/worktree. The automation worker generates a local patch; never commit, push, merge, change Git remotes, or publish directly. No access to the publisher's credentials. Only the trusted publisher may build and update `EchoEnglish-Dev/main` (the generated site at https://dev.echoenglishapp.com/).
+2. **Production is separate:** `Shiran001/EchoEnglish/main` at https://echoenglishapp.com/. Never change this repository, its GitHub Pages configuration, Supabase project, Google OAuth or DNS from an automated task. Even after a user's DEV plan approval, production promotion requires separate explicit approval of the exact tested changes and an independent release process.
+3. **Environment isolation:** DEV uses Supabase project `apwemdphcziwwfzhtqvx` and separate Google OAuth. The raw source still contains production configuration and is NOT safe to run against live services. Only test the transformed DEV build or use mocks with external network blocked. Do not run `tools/mkdev.py`, old deployment commands, Supabase migrations or functions from the raw source; they may target production. Reminder delivery/schedules and account deletion are disabled in DEV. Backend changes require a separate DEV-only procedure and approval. Do not modify environment guards or publisher configuration.
 4. **Secrets:**
    - Never ask for or handle Supabase service_role/secret keys, the Google OAuth client secret, or the VAPID private key.
    - These live only in Supabase secrets or the Google console. If something needs one, tell Shiran where to paste it herself.
@@ -27,23 +27,23 @@ Shiran owns this app. She built it for her siblings: a Duolingo-style app for le
 ## Files
 | File | What it is |
 |---|---|
-| [CHANGELOG.md](CHANGELOG.md) | Read first for changes. Update it with every edit on `dev`. |
+| [CHANGELOG.md](CHANGELOG.md) | Read first for changes. Update it with every edit on `source`. |
 | `index.html` | The whole app in one file: CSS, HTML and vanilla JS. The main script is wrapped in a `{ … }` block, so its consts are **not** global. |
 | `travel.js` | Photo-trip game (מסע צילומים). Loaded lazily by `loadTravel()` as `travel.js?v=TRV`, and injects its own CSS. It talks to the app through `window.EchoAPI` and exposes `window.TRAVEL` = {view, act, LEVELS, I, words}. Actions use the `tr:*` prefix. |
 | `quest.js` | Treasure-hunt map (מפת המטמון) that replaced the lesson path: islands = letters island + one per unit, pins, captain progress bar, letters-island games (learn → dig → chest). Loaded lazily by `loadQuest()` as `quest.js?v=QV`. Screens `qmap`/`qisle`/`qlet`, actions `q:*`. Letter stages are stored as `p.done['ql-N']`, short-word reading stages (speech recognition, 3 tries) as `p.done['qr-N']`, upper/lower-case matching stages (4 games in any order: lock, rope, bottle, mem; node is a circle split into 4) as `p.done['qm-N-game']` and `p.done['qm-N']` when all 4 are done; stage order is `SEQ`; `p.qintro`, `p.qmig`, `p.qchest` are its flags. **The old ABC module lives inside the letters island (Dec 2026):** before every letter stage N there is a lesson station `qa-N` (SEQ `k:'a'`; flip cards, listen/choose, upper/lower pairs, first letter; built by index.html `buildAbc('qa-N')` from `QUEST.LST[N]`, kind `abc`, its result chest returns to island 0), and a combos station `qa-c` (sh ch th ee oo ph, SEQ `k:'c'`) before the island chest. Each letter stage has an optional ✍️ bonus button `.qs-wr` (`q:wr`, `EchoAPI.wrLet`) that runs the writing practice for its letters and returns to the island (`WRx.from='qisle'`); it never blocks progress. `qaFix` marks `qa-N` done when `ql-N` or the old `a-i` groups are done, and once (`p.qmig2`) marks `qa-c` done for learners who had already finished the old island. The home ABC tile opens the letters island (`abcGo`); `vAbc` is no longer linked. The first time the map is opened the story screen shows; its button (`q:intro`) then opens the learner's current island directly (letters island for a new learner via `curIsl`; after a placement test the island of the first undone lesson, like the "continue" button). |
-| `audio/letters/` | 26 recorded clips (letter name + sound, ElevenLabs voice Odette). `tools/mkdev.py` copies them into `dev/audio/` too. When you replace a clip, bump `AV` in quest.js (and `QV`). |
+| `audio/letters/` | 26 recorded clips (letter name + sound, ElevenLabs voice Odette). The trusted DEV publisher copies the asset directory. When you replace a clip, bump `AV` in quest.js (and `QV`). |
 | `audio/letters/name/` | 26 recorded letter names only (Odette, Dec 2026). `say()` plays them for any lone letter and for the word "I" (`oneLetter`/`sayLetter`), because iPhone voices read "A" as "capital A"; falls back to TTS if a file is missing. Bump `LNV` in index.html when replaced. |
 | `audio/letters/combo/` | 6 letter combos (sh ch th ee oo ph), Odette, Dec 2026: `X.mp3` = the sound only, `X-w.mp3` = the example word, both cut from one take. `say()` plays `X.mp3` when the text is exactly a combo (`CMBX`; `COMBOS[].s` is the combo itself) and `X-w.mp3` for "X-w" (flipping a combo card to its back); falls back to TTS of the example word. Bump `CBV` in index.html when replaced. |
 | `img/logo.webp` | Shiran's "ECHO" logo (Echo holding the word). Use it wherever a logo is needed (welcome screen, story screen); the app icon stays separate. |
-| `img/` | Captain artwork: `captain.webp` (neutral), `captain-sad*.webp` (caged), `captain-happy*.webp` (freed), each with a `-head` bust, made with ElevenLabs gpt-image and background removed. Used by quest.js; bump `CV` there when replaced. `tools/mkdev.py` copies `img/` into `dev/`. |
+| `img/` | Captain artwork: `captain.webp` (neutral), `captain-sad*.webp` (caged), `captain-happy*.webp` (freed), each with a `-head` bust, made with ElevenLabs gpt-image and background removed. Used by quest.js; bump `CV` there when replaced. The trusted DEV publisher copies the asset directory. |
 | `img/ch/` | The 12 dialogue characters (`N.webp` full body (white gaps between legs/arms removed Dec 2026; links carry `?v=2`), `N-h.webp` head, `N-c.webp` centred whole-head crop), N = unit×2 + lesson, cut from the approved ElevenLabs lineup sheet. Bump `CHV` in quest.js when replaced. |
-| `video/` | `story.mp4`: Shiran's final intro film ("Echo_Rescue", re-encoded to 720p) shown on the map's first-visit story screen, plus its poster. Bump `?v=` in quest.js when replaced; `tools/mkdev.py` copies it into `dev/`. |
+| `video/` | `story.mp4`: Shiran's final intro film ("Echo_Rescue", re-encoded to 720p) shown on the map's first-visit story screen, plus its poster. Bump `?v=` in quest.js when replaced; the trusted DEV publisher copies the asset directory. |
 | `chestSvg(open)` | (in index.html, also `EchoAPI.chestSvg`) the treasure-chest drawing used at the end of every lesson/stage and on islands. |
 | `sw.js` | Service worker: offline cache and reminder notifications. |
 | `privacy.html` | Privacy policy, linked from Google OAuth consent. Contact: shiranswisa94@gmail.com. |
-| `dev/` | **Generated** test copy, only on `main` (incl. its own `dev/sw.js`). Never edit by hand. Use `tools/mkdev.py`. |
-| `tools/mkdev.py` | Builds `dev/` from a `dev` checkout. |
-| `supabase/` | Migrations and edge functions (`reminders`, `send-reminders`, `account`, `admin`, `leaderboard`; all `verify_jwt=false` and check auth themselves). Project `yywexcsqvcsniopkpfgw`. |
+| `dev/` | Legacy generated test copy in the original repository; absent from the new source branch. Do not regenerate or touch it. |
+| `tools/mkdev.py` | Legacy build script; retained for reference only. Do not run it. |
+| `supabase/` | Migrations and edge functions (`reminders`, `send-reminders`, `account`, `admin`, `leaderboard`; all `verify_jwt=false` and check auth themselves). Historical production project `yywexcsqvcsniopkpfgw`; never deploy these files as-is to either environment. |
 
 ## App architecture (index.html)
 - **State:**
@@ -53,7 +53,7 @@ Shiran owns this app. She built it for her siblings: a Duolingo-style app for le
   - Routing is `V.screen` plus the `VIEWS` map.
   - `render(top)` redraws, then runs the hooks wrBind, drawRoads, countUp and skAnim.
   - Clicks are delegated through `data-a` (action) and `data-v` (value).
-- **Build flag:** `const DEVBUILD=false;` becomes true only in `/dev/`. It shows dev tools, such as streak simulation and the admin delete-profile link.
+- **Build flag:** `const DEVBUILD=false;` is set to true by the trusted isolated DEV publisher. DEV build disables account deletion and push reminders; do not restore these without a separate approved backend procedure.
 - **Points:** `bal(p) = xp − spent`.
   - Lessons give 10, review 5, daily sentences 2 per correct answer, plus +5 for no mistakes, added at the finish only.
   - Writing practice gives 2 per glyph per day. The supermarket game costs 40 to start.
@@ -93,17 +93,14 @@ Shiran owns this app. She built it for her siblings: a Duolingo-style app for le
 
 **Slow playback ("לאט"):** phone voices (e.g. Samsung) barely honour `utterance.rate`, so `ssSay(t,true)` reads a sentence word by word (rate .5, 260 ms pause; a one-letter word like I/a is joined to the next word) and recorded letter clips play at `playbackRate` .7. A new `say` stops the chain (`seq`).
 
-**Security (Dec 20 2026 review):** learners' cloud data is untrusted. The admin screen renders only what `admClean()` keeps (numbers coerced, strings cut, colour must be `#hex`), and the `admin` function also sends only plain strings/numbers and requires the admin email to come from a confirmed Google identity. `progress.data` is capped at 1 MB (constraint `progress_data_size`), `reminder_subs` at 5000 rows (trigger), `send-reminders` runs at most once per clock hour (extra calls return `skipped`) and drops phones not updated for 120 days; the leaderboard clamps xp/streak. Profiles: at most `MAXP`=8 per phone (the add form is replaced by a note), names are stripped of `<>`/control characters and cut to 20; the cloud backup allows 12 profiles per account (constraint `progress_profiles_max`), and the leaderboard/admin functions read at most 12 per account. Profile names are rendered with `esc()` everywhere (checked Dec 20 2026). Never interpolate a value from another user's data into HTML without `esc()` or `Number()`. Follow-up (Dec 20 2026, from Shiran's security report): `authenticated` has only select/insert/update/delete on `progress` and default table privileges for anon/authenticated are revoked (grant explicitly on every new table); `reminder_subs`/`reminder_runs` deliberately have RLS with no client policies (server-only). Functions answer CORS only for the app's sites (`ORIGINS` in `_shared/push.ts`: echoenglishapp.com, www, and the old shiran001.github.io); every function uses the `serve()` wrapper from push.ts instead of `Deno.serve`. `send-reminders` requires header `x-cron-key` once the function secret `CRON_SECRET` is set (the cron job sends the Vault secret `echo_cron_secret`; Shiran sets both to the same value). Test reminders: one per minute per phone (`last_test`, HTTP 429). supabase-js is pinned (`npm:@supabase/supabase-js@2.120.1`); there is no deno.lock yet. `SECURITY.md` = private reporting by email.
+**Security (Dec 20 2026 review):** learners' cloud data is untrusted. The admin screen renders only what `admClean()` keeps (numbers coerced, strings cut, colour must be `#hex`), and the `admin` function also sends only plain strings/numbers and requires the admin email to come from a confirmed Google identity. `progress.data` is capped at 1 MB (constraint `progress_data_size`), `reminder_subs` at 5000 rows (trigger), `send-reminders` runs at most once per clock hour (extra calls return `skipped`) and drops phones not updated for 120 days; the leaderboard clamps xp/streak. Profiles: at most `MAXP`=8 per phone (the add form is replaced by a note), names are stripped of `<>`/control characters and cut to 20; the cloud backup allows 12 profiles per account (constraint `progress_profiles_max`), and the leaderboard/admin functions read at most 12 per account. Profile names are rendered with `esc()` everywhere (checked Dec 20 2026). Never interpolate a value from another user's data into HTML without `esc()` or `Number()`. Follow-up (Dec 20 2026, from Shiran's security report): `authenticated` has only select/insert/update/delete on `progress` and default table privileges for anon/authenticated are revoked (grant explicitly on every new table); `reminder_subs`/`reminder_runs` deliberately have RLS with no client policies (server-only). Production functions answer CORS only for the app's sites (`ORIGINS` in `_shared/push.ts`: echoenglishapp.com, www, and the old shiran001.github.io); every function uses the `serve()` wrapper from push.ts instead of `Deno.serve`. `send-reminders` requires header `x-cron-key` once the function secret `CRON_SECRET` is set (the cron job sends the Vault secret `echo_cron_secret`; Shiran sets both to the same value). Test reminders: one per minute per phone (`last_test`, HTTP 429). supabase-js is pinned (`npm:@supabase/supabase-js@2.120.1`); there is no deno.lock yet. `SECURITY.md` = private reporting by email.
 
-**Service workers:** production `sw.js` (scope `/`, caches `echo-v…`) ignores everything under `/dev/` and caches each page under its own address (only `/` and `index.html` share `./index.html`); `tools/mkdev.py` writes `dev/sw.js` (scope `/dev/`, caches `echo-dev-v…`, `../` shell paths). Each worker deletes only its own prefix.
+**Historical service worker configuration:** production `sw.js` (scope `/`, caches `echo-v…`) ignores everything under `/dev/` and caches each page under its own address (only `/` and `index.html` share `./index.html`); `tools/mkdev.py` writes `dev/sw.js` (scope `/dev/`, caches `echo-dev-v…`, `../` shell paths). Each worker deletes only its own prefix. The new DEV publisher uses its own origin, root scope and build-specific `echo-dev-v…` cache. Do not regenerate the legacy worker.
 
 **Pitfall: global CSS collisions.** `travel.js` and `quest.js` inject global CSS. Prefix every class they style (`tr…` in travel.js, `qs-…` in quest.js). A bare `.vf` once broke the vocabulary popup footer across the whole app, and a reused `.qs-card` (memory cards) once broke the letter-learning card. Before adding a class, grep that the name is not already used.
 
 ## Testing
-Use Playwright with `/usr/bin/google-chrome` (`--no-sandbox`). Start the server **in the same shell command** as the test, because it dies between commands:
-```bash
-(python3 -m http.server 8765 >/dev/null 2>&1 &); sleep 1; python3 test.py
-```
+Test the isolated published DEV build at https://dev.echoenglishapp.com/ or offline with mocked backend and all external network requests blocked. Do not open the raw source with live network access, sign into production, or run production-targeted scripts. Use a sandboxed browser; do not bypass browser isolation.
 - **Reaching internal consts:** they aren't global. Make a temporary copy `_t.html` with `window.T=c=>eval(c);` injected at the top of the main script block, and don't commit it.
 - **Speech:** stub `speechSynthesis` when you need it.
 - **Toasts:** remove `.toast` elements before pointer actions, because they intercept clicks.
@@ -111,22 +108,12 @@ Use Playwright with `/usr/bin/google-chrome` (`--no-sandbox`). Start the server 
 - **Devices:** test a phone viewport (412×915, `is_mobile`, `color_scheme='dark'`) as well as the light theme.
 
 ## Release flow
-```bash
-# 1. include a CHANGELOG.md entry with the change on dev, then commit and push
-git checkout dev && git add -A && git commit -m "..." && git -c push.negotiate=true push origin dev
-
-# 2. refresh the /dev/ test copy on main (no app change reaches production this way)
-git fetch origin main && git worktree add /tmp/wm origin/main
-python3 tools/mkdev.py . /tmp/wm
-cd /tmp/wm && git add dev && git commit -m "Update /dev/ test copy" && git -c push.negotiate=true push origin HEAD:main
-
-# 3. ONLY after Shiran approves: bump sw.js CACHE (+ TRV if travel.js changed) and log the version on dev, then
-cd /tmp/wm && git merge dev -m "Release: ..." && git -c push.negotiate=true push origin HEAD:main
-
-# 4. confirm the Pages deploy
-gh api repos/Shiran001/EchoEnglish/actions/runs --jq '.workflow_runs[0:2][]|[.head_sha[0:7],.status,.conclusion]|@tsv'
-```
-After a release, tell Shiran that phones may need the app closed and reopened once or twice to pick up the new version.
+- Planning: read this file and only the relevant recent CHANGELOG entries. Inspect only task-relevant source sections. Return a short plan and wait for approval.
+- Implementation: produce the requested local patch against the exact approved `source` commit. Include a concise Hebrew CHANGELOG entry. Do not push or deploy.
+- After validation, the independent publisher will integrate the approved patch into DEV source and build the DEV website; this automation is being connected. Until then report the local draft only, not a deployment.
+- Shiran verifies the result on the isolated DEV site. Production promotion is a separate explicit approval and trusted release process; do not perform it from this worker.
+- Do not add or use connectors, paid media generation, credentials, or external data transfer unless explicitly approved for the task.
+- After a confirmed release, tell Shiran phones may need the app closed and reopened to pick up the new version.
 
 ## Future idea (not started): an app for adults
 Shiran (Dec 19 2026) wants, some day, a **separate app for adults**: a full copy in a new repo (e.g. `EchoEnglishPro`), not a mode of this app, because the islands, captain story and journal can't simply be reworded. Ideas we discussed:
