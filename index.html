@@ -2381,7 +2381,7 @@ function vHub2(){
  h+=`<button class="hm-map" data-a="${nx&&p.qintro?'q:isle':'go'}" data-v="${nx&&p.qintro?'cur':'qmap'}">${hmImg('map','hm-mapbg')}<span class="hm-seal">${hmImg('seal')}</span><span class="hm-cap"><small>${pathN?'ממשיכים במסע':'המסע מתחיל כאן'}</small><b>${nxt}</b></span><span class="hm-echo">${mascot(58)}</span></button>`;
  const t=(sc,img,lab,sub)=>`<button class="hm-tile" ${abcGo(sc)}>${hmImg('tile','hm-tbg')}${hmImg(img,'hm-tobj')}<b>${lab}</b>${sub?`<small>${sub}</small>`:''}</button>`;
  h+=`<div class="hm-tiles">${t('abc','abc','אותיות')}${t('qmap','spyglass','המפה',`${pathN}/${LESSONS.length}`)}${t('games','dice','משחקים')}${t('store','chest','חנות')}</div>`;
- h+=`<div class="hm-more"><button class="btn" data-a="go" data-v="gram">${hmImg('ship','hm-bi')}דקדוק</button><button class="btn" data-a="go" data-v="stories">${IC.book} סיפורים</button><button class="btn ghost" data-a="review" ${seenN>=4?'':'disabled'}>${IC.loop} ${weakN?`חזרה (${weakN})`:'חזרה'}</button><button class="btn ghost" data-a="speed">${IC.bolt} 60 שניות</button></div>`;
+ h+=`<div class="hm-more"><button class="btn" data-a="go" data-v="gram">${hmImg('ship','hm-bi')}דקדוק</button><button class="btn" data-a="go" data-v="stories">${hmImg('log','hm-bi')}סיפורים</button><button class="btn ghost" data-a="review" ${seenN>=4?'':'disabled'}>${IC.loop} ${weakN?`חזרה (${weakN})`:'חזרה'}</button><button class="btn ghost" data-a="speed">${IC.bolt} 60 שניות</button></div>`;
  h+=`<div class="hm-log">${vDaily(p)}</div>`;
  return h+`</div>`;
 }
