@@ -2148,10 +2148,10 @@ function shopTap(id){
   if(!gain&&b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
  }catch(e){}
 }
-let shopT=0;
+let shopT=0;const SHAV='1';
 function shopGoCheckout(){
  clearTimeout(shopT);
- shopT=setTimeout(()=>{const c=shopSt(P()).cur;if(c&&c.stage==='checkout'&&V.screen==='shop')say("Let's go to the checkout!")},900);
+ shopT=setTimeout(()=>{const c=shopSt(P()).cur;if(c&&c.stage==='checkout'&&V.screen==='shop')sayClip(`audio/shop/checkout.mp3?v=${SHAV}`,"Let's go to the checkout!")},900);
  shopT2=setTimeout(()=>{const c=shopSt(P()).cur;if(c&&c.stage==='checkout'&&V.screen==='shop')shopCheckout()},4200);
 }
 let shopT2=0;
